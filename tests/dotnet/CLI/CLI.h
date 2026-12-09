@@ -205,3 +205,25 @@ class DLL_API TestArrayParamOverrideDerived : public TestArrayParamOverrideBase
 public:
     int SumValues(int values[3]) override { return values[0] + values[1] + values[2]; }
 };
+
+typedef long long TestUnsizedArrayId;
+
+// Arrays of unknown size
+class DLL_API TestUnsizedArrayParams
+{
+public:
+    static double Sum(const double values[], int count)
+    {
+        double sum = 0;
+        for (int i = 0; i < count; i++)
+            sum += values[i];
+        return sum;
+    }
+    static void Fill(TestUnsizedArrayId values[], int count)
+    {
+        for (int i = 0; i < count; i++)
+            values[i] = i + 1;
+    }
+    static int CountClasses(TestNullPointerParamTarget* targets[], int count) { return count; }
+    static const char* Names[];
+};

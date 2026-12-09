@@ -473,11 +473,51 @@ namespace CppSharp.Generators.CLI
                         nativeVal);
                     supportBefore.UnindentAndWriteCloseBrace();
                     break;
-                default:
-                    Context.Return.Write("null");
+                case ArrayType.ArraySize.Incomplete:
+                    // const char* and const char[] are the same so we can use a string
+                    if (Context.Context.Options.MarshalConstCharArrayAsString &&
+                        array.Type.Desugar().IsPrimitiveType(PrimitiveType.Char) &&
+                        array.QualifiedType.Qualifiers.IsConst)
+                    {
+                        var pointer = new PointerType { QualifiedPointee = array.QualifiedType };
+                        return pointer.Visit(this, quals);
+                    }
+                    goto case ArrayType.ArraySize.Variable;
+                case ArrayType.ArraySize.Variable:
+                    // The size is unknown, so pass the managed array itself by pinning it.
+                    if (!string.IsNullOrEmpty(Context.ReturnVarName) || !CanPinArray(array, Context.Context.Options))
+                        return false;
+
+                    var elementType = array.Type.Visit(typePrinter);
+                    var pinnedArray = $"__{Context.ParameterIndex}ArrayPin";
+                    Context.Before.WriteLine($"pin_ptr<{elementType}> {pinnedArray} = nullptr;");
+                    Context.Before.WriteLine($"if ({Context.Parameter.Name} != nullptr && {Context.Parameter.Name}->Length > 0)");
+                    Context.Before.WriteLineIndent($"{pinnedArray} = &{Context.Parameter.Name}[0];");
+                    Context.Return.Write($"({elementType}*){pinnedArray}");
                     break;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Whether an array of unknown size can be passed by pinning the managed array,
+        /// which requires the managed and the native elements to be of the same type.
+        /// </summary>
+        public static bool CanPinArray(ArrayType array, DriverOptions options)
+        {
+            var element = array.Type.Desugar();
+            if (!element.IsPrimitiveType(out var primitive))
+                return false;
+
+            return primitive switch
+            {
+                PrimitiveType.Bool or PrimitiveType.WideChar or PrimitiveType.SChar or PrimitiveType.UChar or
+                    PrimitiveType.Short or PrimitiveType.UShort or PrimitiveType.Int or PrimitiveType.UInt or
+                    PrimitiveType.Long or PrimitiveType.ULong or PrimitiveType.LongLong or
+                    PrimitiveType.ULongLong or PrimitiveType.Float or PrimitiveType.Double => true,
+                PrimitiveType.Char => !options.MarshalCharAsManagedChar,
+                _ => false
+            };
         }
 
         public override bool VisitFunctionType(FunctionType function, TypeQualifiers quals)

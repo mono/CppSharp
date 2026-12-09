@@ -87,3 +87,5 @@ std::string DLL_API UnionWithNestedStructArrayTestMethod(UnionWithNestedStructAr
     return std::string(arr.nestedStructs[0].szText, arr.nestedStructs[0].szText + 10)
         + std::string(arr.nestedStructs[1].szText, arr.nestedStructs[1].szText + 10);
 }
+
+const char* TestUnsizedArrayParams::Names[] = { "first", "second" };
