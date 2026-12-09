@@ -4,6 +4,7 @@ using CppSharp.AST;
 using CppSharp.AST.Extensions;
 using CppSharp.Types;
 using CppSharp.Generators.C;
+using CppSharp.Generators.CLI;
 
 namespace CppSharp.Passes
 {
@@ -501,8 +502,25 @@ namespace CppSharp.Passes
                 return true;
             }
 
+            if (Options.IsCLIGenerator && arrayType != null &&
+                arrayType.SizeType != ArrayType.ArraySize.Constant &&
+                !IsMarshalledAsString(arrayType) &&
+                !(decl is Parameter && CLIMarshalManagedToNativePrinter.CanPinArray(arrayType, Options)))
+            {
+                msg = "array of unknown size";
+                return true;
+            }
+
             msg = null;
             return false;
+        }
+
+        private bool IsMarshalledAsString(ArrayType array)
+        {
+            return Options.MarshalConstCharArrayAsString &&
+                array.SizeType == ArrayType.ArraySize.Incomplete &&
+                array.Type.Desugar().IsPrimitiveType(PrimitiveType.Char) &&
+                array.QualifiedType.Qualifiers.IsConst;
         }
 
         private bool HasInvalidDecl(Declaration decl, out string msg)

@@ -129,6 +129,21 @@ public class CLITests
     }
 
     [Test]
+    public void TestUnsizedArrays()
+    {
+        Assert.AreEqual(6.0, TestUnsizedArrayParams.Sum(new[] { 1.0, 2.0, 3.0 }, 3));
+        Assert.AreEqual(0.0, TestUnsizedArrayParams.Sum(null, 0));
+
+        var values = new long[3];
+        TestUnsizedArrayParams.Fill(values, values.Length);
+        Assert.AreEqual(new long[] { 1, 2, 3 }, values);
+
+        // Arrays of unknown size that cannot be pinned are ignored
+        Assert.IsNull(typeof(TestUnsizedArrayParams).GetMethod("CountClasses"));
+        Assert.IsNull(typeof(TestUnsizedArrayParams).GetProperty("Names"));
+    }
+
+    [Test]
     public void TestVectorPointerGetter()
     {
         using (VectorPointerGetter v = new VectorPointerGetter())
