@@ -85,6 +85,8 @@ namespace CppSharp.Tests
         {
             LibraryHelpers.SetMethodParameterUsage(ctx, "TestMappedTypeNonConstRefParamConsumer",
                 "ChangePassedMappedTypeNonConstRefParam", 1, ParameterUsage.InOut);
+
+            ctx.FindCompleteClass("TestDelegateInternalClass").GenerationKind = GenerationKind.Internal;
         }
 
         public static void Main(string[] args)
