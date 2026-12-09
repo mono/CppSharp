@@ -198,11 +198,14 @@ namespace CppSharp.Passes
             return existingDelegate;
         }
 
-        private static bool Match(TypedefDecl t, string delegateName, Module module)
+        private bool Match(TypedefDecl t, string delegateName, Module module)
         {
             return t.Name == delegateName &&
                 (module == t.TranslationUnit.Module ||
-                 module.Dependencies.Contains(t.TranslationUnit.Module));
+                 module.Dependencies.Contains(t.TranslationUnit.Module)) &&
+                // The C++/CLI generator declares a delegate in the class or namespace that
+                // first used it, so it can only be reused if that context is generated.
+                (!Options.IsCLIGenerator || t.Namespace.IsGenerated);
         }
 
         private DeclarationContext GetDeclContextForDelegates(DeclarationContext @namespace)

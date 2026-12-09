@@ -205,3 +205,16 @@ class DLL_API TestArrayParamOverrideDerived : public TestArrayParamOverrideBase
 public:
     int SumValues(int values[3]) override { return values[0] + values[1] + values[2]; }
 };
+
+// Only generated classes can declare the delegates of the C++/CLI generator
+class DLL_API TestDelegateInternalClass
+{
+public:
+    void SetCallback(void (*callback)(void*)) {}
+};
+
+class DLL_API TestDelegateReuse
+{
+public:
+    void Invoke(void (*callback)(void*), void* data) { callback(data); }
+};

@@ -129,6 +129,16 @@ public class CLITests
     }
 
     [Test]
+    public void TestDelegateOfInternalClassIsNotReused()
+    {
+        var data = IntPtr.Zero;
+        using (var reuse = new TestDelegateReuse())
+            reuse.Invoke(d => data = d, new IntPtr(42));
+        Assert.AreEqual(new IntPtr(42), data);
+        Assert.IsNotNull(typeof(TestDelegateReuse).GetNestedType("Action___IntPtr"));
+    }
+
+    [Test]
     public void TestVectorPointerGetter()
     {
         using (VectorPointerGetter v = new VectorPointerGetter())
