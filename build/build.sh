@@ -69,6 +69,16 @@ generate()
         version=$(dotnet --version)
         major_minor=$(echo $version | awk -F. '{print $1"."$2}')
         target_framework="net$major_minor"
+
+        # MSBuild 17 (Visual Studio 2022) cannot load the .NET SDK 11 or newer and
+        # builds with the newest SDK it supports instead, which targets .NET 10.
+        find_msbuild
+        if [ "$msbuild" = "MSBuild.exe" ] && [ "${major_minor%%.*}" -gt 10 ]; then
+          msbuild_major=$(MSBuild.exe -version -nologo | tr -d '\r' | tail -n 1 | cut -d. -f1)
+          if [ "$msbuild_major" -lt 18 ]; then
+            target_framework="net10.0"
+          fi
+        fi
     else
         echo ".NET is not installed, cannot lookup up target framework version."
     fi
