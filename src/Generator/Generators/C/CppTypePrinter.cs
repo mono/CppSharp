@@ -247,6 +247,8 @@ namespace CppSharp.Generators.C
             var result = typedef.Declaration.Visit(this);
             if (result.NamePrefix.Length > 0)
                 result.NamePrefix.Append($"{qual}");
+            else
+                result.Type = $"{qual}{result.Type}";
 
             return result;
         }

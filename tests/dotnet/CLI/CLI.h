@@ -205,3 +205,17 @@ class DLL_API TestArrayParamOverrideDerived : public TestArrayParamOverrideBase
 public:
     int SumValues(int values[3]) override { return values[0] + values[1] + values[2]; }
 };
+
+typedef long long TestConstTypedefId;
+
+// Qualifiers of typedefs are kept, e.g. in references to pointers to const
+class DLL_API TestConstTypedefParams
+{
+public:
+    static int GetIds(TestConstTypedefId const*& ids)
+    {
+        static const TestConstTypedefId values[] = { 4, 5, 6 };
+        ids = values;
+        return 3;
+    }
+};

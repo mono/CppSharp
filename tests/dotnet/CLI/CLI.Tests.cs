@@ -129,6 +129,13 @@ public class CLITests
     }
 
     [Test]
+    public unsafe void TestReferenceToPointerToConstTypedef()
+    {
+        long* ids = null;
+        Assert.AreEqual(3, TestConstTypedefParams.GetIds(ids));
+    }
+
+    [Test]
     public void TestVectorPointerGetter()
     {
         using (VectorPointerGetter v = new VectorPointerGetter())
