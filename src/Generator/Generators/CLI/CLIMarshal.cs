@@ -430,6 +430,9 @@ namespace CppSharp.Generators.CLI
             switch (array.SizeType)
             {
                 case ArrayType.ArraySize.Constant:
+                    bool isPointerToPrimitive = array.Type.IsPointerToPrimitiveType(PrimitiveType.Void);
+                    bool isPrimitive = array.Type.IsPrimitiveType();
+
                     if (string.IsNullOrEmpty(Context.ReturnVarName))
                     {
                         Context.Before.WriteLine($"if (ReferenceEquals({Context.Parameter.Name}, nullptr))");
@@ -442,10 +445,20 @@ namespace CppSharp.Generators.CLI
                         Context.ReturnVarName = arrayPtrRet;
 
                         Context.Return.Write(arrayPtrRet);
+                        // Bind the argument by reference, so that it does not decay to a pointer
+                        // and can also be passed to a reference to an array.
+                        VarPrefix.Write("&");
+
+                        // The native function can change a non-const array, so copy it back.
+                        if (!array.QualifiedType.IsConst() && (isPrimitive || isPointerToPrimitive))
+                        {
+                            Context.Cleanup.WriteLine($"for (int i = 0; i < {array.Size}; i++)");
+                            Context.Cleanup.WriteLineIndent(isPointerToPrimitive
+                                ? $"{Context.Parameter.Name}[i] = ::System::IntPtr({arrayPtrRet}[i]);"
+                                : $"{Context.Parameter.Name}[i] = {arrayPtrRet}[i];");
+                        }
                     }
 
-                    bool isPointerToPrimitive = array.Type.IsPointerToPrimitiveType(PrimitiveType.Void);
-                    bool isPrimitive = array.Type.IsPrimitiveType();
                     var supportBefore = Context.Before;
                     supportBefore.WriteLine("if ({0} != nullptr)", Context.Parameter.Name);
                     supportBefore.WriteOpenBraceAndIndent();

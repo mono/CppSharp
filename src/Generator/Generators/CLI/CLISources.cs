@@ -788,6 +788,7 @@ namespace CppSharp.Generators.CLI
                             @class.QualifiedOriginalName}(");
                         GenerateFunctionParams(@params);
                         WriteLine(");");
+                        GenerateFunctionParamsCleanup(@params);
                     }
 
                     PopBlock();
@@ -1026,6 +1027,8 @@ namespace CppSharp.Generators.CLI
                 WriteLine(");");
             }
 
+            GenerateFunctionParamsCleanup(@params);
+
             foreach (var paramInfo in @params)
             {
                 var param = paramInfo.Param;
@@ -1128,6 +1131,7 @@ namespace CppSharp.Generators.CLI
         {
             public string Name;
             public string Prefix;
+            public string Cleanup;
 
             public Parameter Param;
         }
@@ -1224,6 +1228,7 @@ namespace CppSharp.Generators.CLI
                 WriteLine("auto {0}{1} = {2};", marshal.VarPrefix, argName,
                     marshal.Context.Return);
                 paramMarshal.Prefix = marshal.ArgumentPrefix;
+                paramMarshal.Cleanup = marshal.Context.Cleanup;
             }
 
             paramMarshal.Name = argName;
@@ -1239,6 +1244,12 @@ namespace CppSharp.Generators.CLI
                     return param.Name;
                 }).ToList();
             Write(string.Join(", ", names));
+        }
+
+        public void GenerateFunctionParamsCleanup(List<ParamMarshal> @params)
+        {
+            foreach (var param in @params.Where(p => !string.IsNullOrWhiteSpace(p.Cleanup)))
+                Write(param.Cleanup);
         }
     }
 }
