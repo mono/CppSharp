@@ -205,3 +205,24 @@ class DLL_API TestArrayParamOverrideDerived : public TestArrayParamOverrideBase
 public:
     int SumValues(int values[3]) override { return values[0] + values[1] + values[2]; }
 };
+
+// Fixed-size arrays and references to them
+class DLL_API TestFixedArrayParams
+{
+public:
+    // Non-const fixed-size array parameters are copied back to the managed array
+    static void Double(const double x[3], double result[3])
+    {
+        for (int i = 0; i < 3; i++)
+            result[i] = x[i] * 2;
+    }
+
+    static int FillBuffer(char (&buffer)[4])
+    {
+        for (int i = 0; i < 3; i++)
+            buffer[i] = 'a' + i;
+        buffer[3] = '\0';
+        return 3;
+    }
+    static int SumReference(const int (&values)[3]) { return values[0] + values[1] + values[2]; }
+};

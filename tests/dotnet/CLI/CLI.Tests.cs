@@ -129,6 +129,26 @@ public class CLITests
     }
 
     [Test]
+    public void TestFixedSizeArrayParams()
+    {
+        var x = new[] { 1.0, 2.0, 3.0 };
+        var result = new double[3];
+        TestFixedArrayParams.Double(x, result);
+        Assert.AreEqual(new[] { 2.0, 4.0, 6.0 }, result);
+        Assert.AreEqual(new[] { 1.0, 2.0, 3.0 }, x);
+    }
+
+    [Test]
+    public void TestReferenceToArrayParams()
+    {
+        var buffer = new sbyte[4];
+        Assert.AreEqual(3, TestFixedArrayParams.FillBuffer(buffer));
+        Assert.AreEqual(new sbyte[] { (sbyte)'a', (sbyte)'b', (sbyte)'c', 0 }, buffer);
+
+        Assert.AreEqual(6, TestFixedArrayParams.SumReference(new[] { 1, 2, 3 }));
+    }
+
+    [Test]
     public void TestVectorPointerGetter()
     {
         using (VectorPointerGetter v = new VectorPointerGetter())
